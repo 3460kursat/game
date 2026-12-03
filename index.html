@@ -20,6 +20,54 @@ button,input{font:inherit}button{border:1px solid #49617f;background:var(--panel
 .controls,.arena,button,.brandmark,.badge,.stat,.legend,.footer{ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent }
 .name-row input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media(max-width:390px){.controls{gap:8px}.joystick{width:124px}.joystick-knob{width:50px;height:50px}.actionbar{min-width:100px}.actionbar button{padding:10px 8px}}
+
+/* iPhone / mobile gameplay: full-screen playfield, compact HUD, joystick on the right. */
+body.game-mode{height:100dvh;min-height:100dvh;overflow:hidden;padding:0;overscroll-behavior:none}
+body.game-mode .wrap{width:100%;max-width:1100px;height:100dvh;min-height:0;margin:0 auto;padding:calc(env(safe-area-inset-top) + 4px) 8px calc(env(safe-area-inset-bottom) + 4px);display:flex;flex-direction:column;gap:5px;overflow:hidden}
+body.game-mode .brand{display:none}
+body.game-mode .topbar{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:5px;margin:0}
+body.game-mode .topbar button{flex:1;min-width:0;padding:7px 6px;font-size:12px;border-radius:9px}
+body.game-mode #gameSection{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:5px}
+body.game-mode #gameSection.hidden{display:none!important}
+body.game-mode .game-head{flex:0 0 auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+body.game-mode .stat{padding:4px 3px;border-radius:8px}
+body.game-mode .stat small{font-size:9px;letter-spacing:.3px}
+body.game-mode .stat strong{font-size:clamp(14px,3.8vw,19px);line-height:1.15}
+body.game-mode .arena{position:relative;display:flex;flex:1 1 0;min-height:120px;min-width:0;border-radius:12px;box-shadow:0 7px 18px #0004}
+body.game-mode .arena canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:fill;touch-action:none}
+body.game-mode .arena-hud{flex:0 0 auto;margin:0 2px;gap:5px;min-height:14px}
+body.game-mode .arena-hud span{font-size:10px;line-height:1.1}
+body.game-mode .controls{flex:0 0 auto;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:0 3px;min-height:0}
+body.game-mode .actionbar{order:0;min-width:0;gap:5px;flex:0 0 auto}
+body.game-mode .actionbar button{min-height:36px;padding:7px 10px;font-size:11px;border-radius:9px}
+body.game-mode .joystick{order:1;margin-left:auto;width:clamp(98px,28vw,122px);aspect-ratio:1;flex:none}
+body.game-mode .joystick-knob{width:clamp(42px,12vw,50px);height:clamp(42px,12vw,50px)}
+body.game-mode .joystick-hint{bottom:6px;font-size:8px}
+body.game-mode .legend{flex:0 0 auto;gap:8px;margin:0;font-size:9px;line-height:1.15}
+body.game-mode .footer{display:none}
+body.game-mode .overlay{padding:10px}
+body.game-mode .overlay .box{max-width:300px}
+body.game-mode .overlay h2{font-size:22px;margin:2px 0 5px}
+body.game-mode .overlay p{font-size:12px;margin:5px 0}
+body.game-mode .overlay button{margin-top:5px;padding:9px 12px}
+@media (orientation:landscape) and (max-height:560px){
+ body.game-mode .wrap{max-width:none;padding:calc(env(safe-area-inset-top) + 3px) 8px calc(env(safe-area-inset-bottom) + 3px);gap:4px}
+ body.game-mode .topbar button{padding:5px 7px;font-size:11px}
+ body.game-mode .game-head{gap:4px}
+ body.game-mode .stat{padding:3px}
+ body.game-mode .stat small{font-size:8px}
+ body.game-mode .stat strong{font-size:14px}
+ body.game-mode .joystick{width:84px}
+ body.game-mode .joystick-knob{width:38px;height:38px}
+ body.game-mode .actionbar button{min-height:30px;padding:5px 8px;font-size:10px}
+ body.game-mode .legend{font-size:8px}
+}
+@media (max-height:620px) and (orientation:portrait){
+ body.game-mode .joystick{width:94px}
+ body.game-mode .joystick-knob{width:40px;height:40px}
+ body.game-mode .actionbar button{min-height:32px;padding:5px 8px}
+}
+
 </style>
 </head>
 <body>
@@ -32,7 +80,7 @@ button,input{font:inherit}button{border:1px solid #49617f;background:var(--panel
  <p class="muted small" style="margin:0">Skor tablosunda görünecek oyuncu adını yaz.</p>
  <div class="name-row"><input id="playerName" maxlength="18" autocomplete="nickname" placeholder="Oyuncu adın (2–18 karakter)"><button id="joinBtn" class="primary">Başla</button></div>
  <p id="homeStatus" class="status">İsmini girip oyuna başlayabilirsin.</p>
- <div class="note">Kontrol: Bilgisayarda WASD / ok tuşları. iPhone’da sol taraftaki dokunmatik joystick ile hareket et. Basılı tutup sürükleyerek yön ver; 💗 puan, ❤️ ekstra can verir.</div>
+ <div class="note">Kontrol: Bilgisayarda WASD / ok tuşları. iPhone’da sağ taraftaki dokunmatik joystick ile hareket et. Basılı tutup sürükleyerek yön ver; 💗 puan, ❤️ ekstra can verir.</div>
 </section>
 <section id="gameSection" class="hidden">
  <div class="game-head">
@@ -45,8 +93,8 @@ button,input{font:inherit}button{border:1px solid #49617f;background:var(--panel
  </div>
  <div class="arena-hud"><span id="gameMessage">Oyuncu: —</span><span id="enemyCount">Şule: 0</span></div>
  <div class="controls no-callout">
-  <div id="joystick" class="joystick" role="application" aria-label="Dokunmatik joystick. Parmağını dairenin içinde sürükleyerek hareket et."><div id="joystickKnob" class="joystick-knob"></div><span class="joystick-hint">SÜRÜKLE</span></div>
   <div class="actionbar"><button id="pauseBtn">Ⅱ Duraklat</button><button id="restartBtn">↻ Yeniden</button></div>
+  <div id="joystick" class="joystick" role="application" aria-label="Sağ taraftaki dokunmatik joystick. Parmağını dairenin içinde sürükleyerek hareket et."><div id="joystickKnob" class="joystick-knob"></div><span class="joystick-hint">SÜRÜKLE</span></div>
  </div>
  <div class="legend"><span>💗 +10 puan</span><span>❤️ +1 can (maks. 5)</span><span>💢 Şuleye yakalanma</span></div>
 </section>
@@ -65,7 +113,8 @@ button,input{font:inherit}button{border:1px solid #49617f;background:var(--panel
 const $=id=>document.getElementById(id);
 const cfg=window.SULE_CONFIG||{};
 const cloudReady=Boolean(cfg.SUPABASE_URL&&cfg.SUPABASE_PUBLISHABLE_KEY);
-const canvas=$('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+const canvas=$('game'),ctx=canvas.getContext('2d');
+let W=canvas.width,H=canvas.height;
 const photo=new Image();photo.src='sule.jpg';
 let player=null,enemies=[],hearts=[],packs=[],score=0,wave=1,lives=3,invuln=0,elapsed=0,spawnTimer=0,packTimer=0;
 let running=false,paused=false,gameEnded=false,lastTime=0,playerName='',keys={},stickX=0,stickY=0,stickPointerId=null;
@@ -74,7 +123,8 @@ function loadLocalScores(){try{return JSON.parse(localStorage.getItem('sule_loca
 function saveLocalScores(row){localScores=loadLocalScores();localScores.push(row);localScores.sort((a,b)=>b.score-a.score);localScores=localScores.slice(0,50);localStorage.setItem('sule_local_scores',JSON.stringify(localScores))}
 function setStatus(el,text,type=''){el.textContent=text;el.className='status '+type}
 function cleanName(v){return String(v||'').replace(/[<>\u0000-\u001f]/g,'').trim().replace(/\s+/g,' ').slice(0,18)}
-function setPage(page){$('home').classList.toggle('hidden',page!=='home');$('gameSection').classList.toggle('hidden',page!=='game');$('boardSection').classList.toggle('hidden',page!=='board');$('navGame').classList.toggle('primary',page==='game');$('navBoard').classList.toggle('primary',page==='board');if(page==='board')loadBoard()}
+function resizeGameCanvas(){const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;const nextW=rect.width,nextH=rect.height;const sx=nextW/W,sy=nextH/H;if(Math.abs(sx-1)>.002||Math.abs(sy-1)>.002){if(player){player.x*=sx;player.y*=sy}for(const list of [enemies,hearts,packs])for(const item of list){item.x*=sx;item.y*=sy}W=nextW;H=nextH}const dpr=Math.min(window.devicePixelRatio||1,2);const pixelW=Math.max(1,Math.round(nextW*dpr)),pixelH=Math.max(1,Math.round(nextH*dpr));if(canvas.width!==pixelW||canvas.height!==pixelH){canvas.width=pixelW;canvas.height=pixelH}ctx.setTransform(dpr,0,0,dpr,0,0);if(typeof draw==='function')draw()}
+function setPage(page){$('home').classList.toggle('hidden',page!=='home');$('gameSection').classList.toggle('hidden',page!=='game');$('boardSection').classList.toggle('hidden',page!=='board');$('navGame').classList.toggle('primary',page==='game');$('navBoard').classList.toggle('primary',page==='board');document.body.classList.toggle('game-mode',page==='game');if(page==='game'){resizeGameCanvas();requestAnimationFrame(resizeGameCanvas)}if(page==='board')loadBoard()}
 $('navGame').onclick=()=>setPage(playerName?'game':'home');
 $('navBoard').onclick=()=>setPage('board');
 $('shareBtn').onclick=async()=>{const data={title:"Şule'nin Tripleri",text:'Şulelerden kaçıp skor tablosunda beni geçebilir misin?',url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);alert('Oyun bağlantısı kopyalandı.')}}catch(e){if(e.name!=='AbortError')alert('Bağlantı: '+location.href)}};
@@ -117,6 +167,7 @@ $('refreshBoard').onclick=loadBoard;
 $('pauseBtn').disabled=false;
 window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};touch={}});
 const joystick=$('joystick'),joystickKnob=$('joystickKnob');
+if('ResizeObserver'in window){const arenaObserver=new ResizeObserver(()=>resizeGameCanvas());arenaObserver.observe(canvas.parentElement)}window.addEventListener('resize',resizeGameCanvas);window.addEventListener('orientationchange',()=>requestAnimationFrame(resizeGameCanvas));
 function resetJoystick(){stickX=0;stickY=0;stickPointerId=null;if(joystickKnob){joystickKnob.style.left='50%';joystickKnob.style.top='50%'} }
 function updateJoystick(e){const rect=joystick.getBoundingClientRect();const knobSize=joystickKnob.getBoundingClientRect().width;const max=Math.max(12,rect.width/2-knobSize/2-8);let x=e.clientX-(rect.left+rect.width/2);let y=e.clientY-(rect.top+rect.height/2);const distance=Math.hypot(x,y);if(distance>max){x=x/distance*max;y=y/distance*max}if(Math.hypot(x,y)<7){stickX=0;stickY=0}else{stickX=x/max;stickY=y/max}joystickKnob.style.left=(50+x/rect.width*100)+'%';joystickKnob.style.top=(50+y/rect.height*100)+'%'}
 joystick.addEventListener('contextmenu',e=>e.preventDefault());
