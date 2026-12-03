@@ -300,13 +300,13 @@ function spawnEnemy(farStart=false){
   }
   if(best){x=best.x;y=best.y}else{x=insetX;y=insetY}
  }
- enemies.push({x,y,r:34,speed:1.48+Math.min(wave*.16,2.45)+rand(0,.22),phase:rand(0,Math.PI*2)});
+ enemies.push({x,y,r:24,speed:0.90+Math.min((wave-1)*.17,2.38)+rand(0,.10),phase:rand(0,Math.PI*2)});
 }
 function spawnHeart(){hearts.push({x:rand(35,W-35),y:rand(35,H-35),r:15,phase:rand(0,7)})}
 function spawnPack(){packs=[{x:rand(55,W-55),y:rand(55,H-55),r:19,phase:rand(0,7)}]}
 function rand(a,b){return a+Math.random()*(b-a)}
 function updateHud(){$('score').textContent=score;$('wave').textContent=wave;$('life').textContent='❤️'.repeat(lives)+'🖤'.repeat(5-lives);$('enemyCount').textContent='Şule: '+enemies.length}
-function advanceWaves(){const target=1+Math.floor(score/100);while(wave<target){wave++;spawnEnemy();spawnEnemy();enemies.forEach(e=>e.speed+=.09);spawnPack();setGameMessage('Dalga '+wave+' başladı! Şule sayısı arttı.');}const targetCount=Math.min(28,6+(wave-1)*2);while(enemies.length<targetCount)spawnEnemy();updateHud()}
+function advanceWaves(){const target=1+Math.floor(score/100);while(wave<target){wave++;spawnEnemy();spawnEnemy();enemies.forEach(e=>e.speed=Math.min(e.speed+.07,3.55));spawnPack();setGameMessage('Dalga '+wave+' başladı! Şule sayısı arttı.');}const targetCount=Math.min(28,6+(wave-1)*2);while(enemies.length<targetCount)spawnEnemy();updateHud()}
 function update(dt){elapsed+=dt;spawnTimer+=dt;if(invuln>0)invuln-=dt;let dx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A?1:0)+stickX,dy=(keys.ArrowDown||keys.s||keys.S?1:0)-(keys.ArrowUp||keys.w||keys.W?1:0)+stickY,len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}player.x=clamp(player.x+dx*4.4*dt,player.r,W-player.r);player.y=clamp(player.y+dy*4.4*dt,player.r,H-player.r);
  for(const e of enemies){const a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt;if(Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r-5&&invuln<=0){lives--;invuln=105;updateHud();playLifeLostSound();if(lives<=0){finishGame();return}else setGameMessage('Can kaybettin! Dikkat et!')}}
  const keep=[];let gained=0;for(const h of hearts){if(Math.hypot(player.x-h.x,player.y-h.y)<player.r+h.r){gained++;score+=10;playCollectSound()}else keep.push(h)}hearts=keep;for(let i=0;i<gained;i++)if(hearts.length<2)spawnHeart();while(hearts.length<2)spawnHeart();
