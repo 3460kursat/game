@@ -162,16 +162,25 @@ function synthTone(freq,when,duration,type,volume,destination){
  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.025);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
  osc.connect(gain);gain.connect(destination);osc.start(when);osc.stop(when+duration+.035);
 }
+function synthSweep(startFreq,endFreq,when,duration,type,volume,destination){
+ if(!audioCtx||!destination)return;
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type=type||'sine';osc.frequency.setValueAtTime(startFreq,when);osc.frequency.exponentialRampToValueAtTime(Math.max(25,endFreq),when+duration);
+ gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.025);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ osc.connect(gain);gain.connect(destination);osc.start(when);osc.stop(when+duration+.04);
+}
 function scheduleMusic(){
  if(!audioCtx||audioCtx.state!=='running'||!soundOn)return;
- const melody=[220,261.63,293.66,349.23,329.63,293.66,261.63,196,220,261.63,329.63,392,349.23,329.63,261.63,196];
- const bass=[110,98,130.81,116.54];
+ // Yeni fon müziği: komik, zıpır, çizgi film kovalamacası ritmi.
+ const melody=[523.25,659.25,783.99,659.25,880,783.99,659.25,523.25,587.33,698.46,880,698.46,783.99,659.25,523.25,1046.5];
+ const bass=[130.81,196,146.83,220,174.61,261.63,146.83,196];
  while(nextMusicTime<audioCtx.currentTime+.32){
   const step=musicStep%16;
-  synthTone(melody[step],nextMusicTime,.23,'triangle',.045,musicGain);
-  if(step%4===0){synthTone(bass[(musicStep/4|0)%4],nextMusicTime,.52,'sine',.12,musicGain);synthTone(melody[step]*2,nextMusicTime,.12,'sine',.012,musicGain)}
-  if(step%2===1)synthTone(880,nextMusicTime,.045,'sine',.009,musicGain);
-  nextMusicTime+=.30;musicStep++;
+  synthTone(melody[step],nextMusicTime,.145,'square',.033,musicGain);
+  if(step%2===0)synthTone(bass[(musicStep/2|0)%8],nextMusicTime,.19,'triangle',.105,musicGain);
+  if(step%4===2)synthSweep(310,155,nextMusicTime,.12,'sine',.035,musicGain);
+  if(step%4===3)synthTone(melody[step]*2,nextMusicTime,.055,'sine',.012,musicGain);
+  nextMusicTime+=.205;musicStep++;
  }
 }
 function startMusic(){
@@ -180,13 +189,37 @@ function startMusic(){
  musicTimer=window.setInterval(scheduleMusic,110);
 }
 function stopMusic(){if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null}}
+function playCollectSound(){
+ if(!soundOn)return;
+ initAudio();if(!audioCtx||!fxGain)return;
+ const t=audioCtx.currentTime+.012;
+ // Puan yemi: kısa, neşeli üç notalı boing/coin efekti.
+ synthTone(659.25,t,.085,'sine',.17,fxGain);
+ synthTone(880,t+.065,.095,'triangle',.16,fxGain);
+ synthTone(1174.66,t+.13,.15,'sine',.18,fxGain);
+ synthSweep(430,760,t+.015,.11,'triangle',.055,fxGain);
+}
 function playLifeLostSound(){
  if(!soundOn)return;
  initAudio();if(!audioCtx||!fxGain)return;
  const t=audioCtx.currentTime+.015;
- synthTone(520,t,.10,'sawtooth',.20,fxGain);
- synthTone(300,t+.09,.15,'triangle',.24,fxGain);
- synthTone(145,t+.19,.28,'sine',.28,fxGain);
+ // Komik "vayy/ayy" hissi veren çizgi film tarzı kayan ses.
+ const voice=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+ voice.type='sawtooth';voice.frequency.setValueAtTime(640,t);voice.frequency.exponentialRampToValueAtTime(205,t+.39);
+ filter.type='bandpass';filter.frequency.setValueAtTime(880,t);filter.frequency.exponentialRampToValueAtTime(430,t+.39);filter.Q.value=2.2;
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.13,t+.035);gain.gain.exponentialRampToValueAtTime(.0001,t+.42);
+ voice.connect(filter);filter.connect(gain);gain.connect(fxGain);voice.start(t);voice.stop(t+.45);
+ synthSweep(390,115,t+.17,.34,'triangle',.20,fxGain);
+ synthTone(105,t+.48,.13,'sine',.17,fxGain);
+}
+function playCaughtSound(){
+ if(!soundOn)return;
+ if(!audioCtx||!fxGain)return;
+ const t=audioCtx.currentTime+.02;
+ // Şule yakalayınca abartılı, komik bir "boing-waaah" efekti.
+ synthSweep(760,105,t,.58,'square',.12,fxGain);
+ synthSweep(520,75,t+.10,.48,'sawtooth',.085,fxGain);
+ synthTone(95,t+.59,.19,'sine',.20,fxGain);
 }
 function toggleSound(){
  soundOn=!soundOn;localStorage.setItem('sule_sound_enabled',soundOn?'1':'0');
@@ -213,11 +246,11 @@ function updateHud(){$('score').textContent=score;$('wave').textContent=wave;$('
 function advanceWaves(){const target=1+Math.floor(score/100);while(wave<target){wave++;spawnEnemy();spawnEnemy();enemies.forEach(e=>e.speed+=.09);spawnPack();setGameMessage('Dalga '+wave+' başladı! Şule sayısı arttı.');}const targetCount=Math.min(28,6+(wave-1)*2);while(enemies.length<targetCount)spawnEnemy();updateHud()}
 function update(dt){elapsed+=dt;spawnTimer+=dt;if(invuln>0)invuln-=dt;let dx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A?1:0)+stickX,dy=(keys.ArrowDown||keys.s||keys.S?1:0)-(keys.ArrowUp||keys.w||keys.W?1:0)+stickY,len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}player.x=clamp(player.x+dx*4.4*dt,player.r,W-player.r);player.y=clamp(player.y+dy*4.4*dt,player.r,H-player.r);
  for(const e of enemies){const a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt;if(Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r-5&&invuln<=0){lives--;invuln=105;updateHud();playLifeLostSound();if(lives<=0){finishGame();return}else setGameMessage('Can kaybettin! Dikkat et!')}}
- const keep=[];let gained=0;for(const h of hearts){if(Math.hypot(player.x-h.x,player.y-h.y)<player.r+h.r){gained++;score+=10}else keep.push(h)}hearts=keep;for(let i=0;i<gained;i++)if(hearts.length<2)spawnHeart();while(hearts.length<2)spawnHeart();
+ const keep=[];let gained=0;for(const h of hearts){if(Math.hypot(player.x-h.x,player.y-h.y)<player.r+h.r){gained++;score+=10;playCollectSound()}else keep.push(h)}hearts=keep;for(let i=0;i<gained;i++)if(hearts.length<2)spawnHeart();while(hearts.length<2)spawnHeart();
  const keepP=[];for(const p of packs){if(Math.hypot(player.x-p.x,player.y-p.y)<player.r+p.r){if(lives<5){lives++;setGameMessage('Ekstra can kazandın! +1 can.')}else keepP.push(p);updateHud()}else keepP.push(p)}packs=keepP;
  if(spawnTimer>650){spawnEnemy();spawnTimer=0}advanceWaves();updateHud()}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function finishGame(){running=false;gameEnded=true;stopMusic();setGameMessage('Şule seni yakaladı. Oyun bitti!');const result={player_name:playerName,score,wave,created_at:new Date().toISOString()};saveLocalScores(result);submitCloudScore(result);$('gameOverlay').classList.remove('hidden');$('gameOverlay').innerHTML='<div class="box"><div style="font-size:48px">😭</div><h2>Şule yakaladı!</h2><p><b>'+escapeHTML(playerName)+'</b><br>Skor: <b>'+score+'</b> · Dalga: <b>'+wave+'</b></p><button id="againBtn" class="primary">TEKRAR DENE</button><button id="boardAfterBtn" class="subtle">🏆 Skor tablosu</button></div>';$('againBtn').onclick=startGame;$('boardAfterBtn').onclick=()=>setPage('board')}
+function finishGame(){running=false;gameEnded=true;stopMusic();setGameMessage('Şule seni yakaladı. Oyun bitti!');playCaughtSound();const result={player_name:playerName,score,wave,created_at:new Date().toISOString()};saveLocalScores(result);submitCloudScore(result);$('gameOverlay').classList.remove('hidden');$('gameOverlay').innerHTML='<div class="box"><div style="font-size:48px">😭</div><h2>Şule yakaladı!</h2><p><b>'+escapeHTML(playerName)+'</b><br>Skor: <b>'+score+'</b> · Dalga: <b>'+wave+'</b></p><button id="againBtn" class="primary">TEKRAR DENE</button><button id="boardAfterBtn" class="subtle">🏆 Skor tablosu</button></div>';$('againBtn').onclick=startGame;$('boardAfterBtn').onclick=()=>setPage('board')}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101a2c';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#1d2e47';ctx.lineWidth=1;for(let x=0;x<W;x+=45){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=45){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
  for(const h of hearts){ctx.save();ctx.shadowColor='#ff70b3';ctx.shadowBlur=17;ctx.font='30px system-ui';ctx.textAlign='center';ctx.fillText('💗',h.x,h.y+10+Math.sin(elapsed*.09+h.phase)*3);ctx.restore()}
