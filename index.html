@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10182a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Şule'nin Tripleri">
+<meta name="description" content="Şule'nin triplerinden kaç, kalpleri topla ve skor tablosunda zirveye çık!">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Şule'nin Tripleri</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f33;--panel2:#1c2c45;--line:#344864;--muted:#9eb0c8;--gold:#f4b544;--pink:#ff719f;--green:#71e4a4}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#263b5c 0,#111c30 45%,#0b1220 100%);color:#f7f9fd;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+button,input{font:inherit}button{border:1px solid #49617f;background:var(--panel2);color:white;border-radius:12px;padding:11px 14px;font-weight:750;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:linear-gradient(135deg,#ffd36d,#ef9f2f);color:#261a08;border:0}.subtle{background:#17243a}.wrap{width:min(100%,760px);margin:0 auto;padding:14px 0 26px}.brand{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}.brandmark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#59304a,#253e62);font-size:26px;border:1px solid #576581}.brand h1{font-size:clamp(21px,5vw,29px);line-height:1.1;margin:0;font-weight:900;letter-spacing:-.7px}.brand p{font-size:12px;color:var(--muted);margin:4px 0 0}.topbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.topbar button{flex:1;min-width:100px}.panel{background:linear-gradient(160deg,#1a2941,#111b2e);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 16px 42px #0003}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.name-row{display:flex;gap:8px;margin-top:10px}.name-row input{min-width:0;flex:1;background:#0b1526;color:white;border:1px solid #435775;border-radius:12px;padding:12px 13px;outline:none}.name-row input:focus{border-color:var(--gold)}.status{font-size:12px;color:var(--muted);margin:10px 0 0;min-height:18px}.status.ok{color:var(--green)}.status.warn{color:#ffc878}.game-head{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.stat{background:#1b2a40;border:1px solid #3a4e68;border-radius:12px;text-align:center;padding:8px 5px;min-width:0}.stat small{font-size:10px;color:var(--muted);display:block;letter-spacing:.5px}.stat strong{display:block;font-size:clamp(17px,4vw,22px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.arena{position:relative;border:1px solid #3d5271;border-radius:16px;overflow:hidden;background:#111b2e;box-shadow:0 14px 38px #0005}.arena canvas{width:100%;height:auto;display:block;touch-action:none}.arena-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.arena-hud span{font-size:12px;color:var(--muted)}.controls{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:12px}.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,47px);gap:5px}.dpad button{padding:2px;font-size:19px;user-select:none;-webkit-user-select:none;touch-action:none}.dpad .blank{visibility:hidden}.actionbar{display:flex;gap:8px}.actionbar button{font-size:12px;padding:9px 11px}.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0 0;font-size:11px;color:var(--muted)}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#081322ed;text-align:center}.overlay .box{width:min(100%,360px)}.overlay h2{font-size:clamp(22px,6vw,30px);margin:4px 0 8px}.overlay p{font-size:13px;color:#c0cadd;line-height:1.5}.overlay button{width:100%;margin-top:9px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #34445c}th{color:var(--muted);font-size:11px;letter-spacing:.5px}td:last-child,th:last-child{text-align:right}.rank{color:var(--gold);font-weight:900}.you{color:#89d9ff;font-weight:800}.empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}.footer{text-align:center;color:#7386a1;font-size:11px;margin:15px 5px 0}.badge{display:inline-flex;align-items:center;gap:5px;border:1px solid #3d536d;background:#17243a;border-radius:999px;padding:5px 9px;font-size:11px;color:#c5d1e3}.note{background:#111e31;border:1px solid #334b67;border-radius:12px;padding:10px 12px;color:#b9c8da;font-size:12px;line-height:1.5;margin-top:12px}
+@media(min-width:600px){.panel{padding:20px}.controls{justify-content:space-between;padding:0 8%}.dpad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><div class="brandmark">💢</div><div><h1>Şule'nin Tripleri</h1><p>Kaç, kalpleri topla, skor tablosuna hükmet!</p></div></header>
+<nav class="topbar"><button id="navGame" class="primary">🎮 Oyun</button><button id="navBoard">🏆 Skor tablosu</button><button id="shareBtn">↗ Paylaş</button></nav>
+<section id="home" class="panel">
+ <div class="flexline"><span class="badge">💗 Survival · Dalga sistemi</span> <span class="badge">📱 iPhone uyumlu</span></div>
+ <h2 style="font-size:23px;margin:13px 0 5px">Oyuna katıl</h2>
+ <p class="muted small" style="margin:0">Skor tablosunda görünecek oyuncu adını yaz.</p>
+ <div class="name-row"><input id="playerName" maxlength="18" autocomplete="nickname" placeholder="Oyuncu adın (2–18 karakter)"><button id="joinBtn" class="primary">Başla</button></div>
+ <p id="homeStatus" class="status">İsmini girip oyuna başlayabilirsin.</p>
+ <div class="note">Kontrol: Bilgisayarda WASD / ok tuşları. iPhone'da ekrandaki yön tuşları. Şulelerin ağzı animasyonlu; 💗 puan, ❤️ ekstra can verir.</div>
+</section>
+<section id="gameSection" class="hidden">
+ <div class="game-head">
+  <div class="stat"><small>PUAN</small><strong id="score">0</strong></div>
+  <div class="stat"><small>DALGA</small><strong id="wave">1</strong></div>
+  <div class="stat"><small>CAN</small><strong id="life">❤️❤️❤️</strong></div>
+ </div>
+ <div class="arena"><canvas id="game" width="900" height="570" aria-label="Şule'nin Tripleri oyun alanı"></canvas>
+  <div id="gameOverlay" class="overlay"><div class="box"><div style="font-size:48px">🏃</div><h2>Kaçış başlıyor!</h2><p>Şulelerden kaç, kalpleri topla. Her 100 puanda yeni dalga ve daha fazla Şule gelir.</p><button id="playBtn" class="primary">OYUNA BAŞLA</button></div></div>
+ </div>
+ <div class="arena-hud"><span id="gameMessage">Oyuncu: —</span><span id="enemyCount">Şule: 0</span></div>
+ <div class="controls"><div class="dpad" aria-label="Hareket kontrolleri"><button class="blank"> </button><button data-dir="up">▲</button><button class="blank"> </button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="actionbar"><button id="pauseBtn">Ⅱ Duraklat</button><button id="restartBtn">↻ Yeniden</button></div></div>
+ <div class="legend"><span>💗 +10 puan</span><span>❤️ +1 can (maks. 5)</span><span>💢 Şuleye yakalanma</span></div>
+</section>
+<section id="boardSection" class="panel hidden">
+ <div class="flexline" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="font-size:22px;margin:0">🏆 Skor tablosu</h2><p class="muted small" style="margin:4px 0 0">En yüksek 20 skor</p></div><button id="refreshBoard" class="subtle">↻ Yenile</button></div>
+ <p id="boardStatus" class="status">Skorlar yükleniyor…</p>
+ <div class="table-wrap"><table><thead><tr><th>#</th><th>OYUNCU</th><th>DALGA</th><th>PUAN</th></tr></thead><tbody id="boardRows"><tr><td colspan="4" class="empty">Henüz skor yok.</td></tr></tbody></table></div>
+ <div class="note">Ortak tablo için yönetici, Supabase bağlantısını bir kez yapılandırıp bu siteyi yayımlamalı. Bağlantı yapılmadıysa bu cihazda kaydedilen yerel skorlar gösterilir.</div>
+</section>
+<div class="footer">Şule'nin Tripleri · Tarayıcı oyunu · Ana ekrana ekleyerek uygulama gibi açabilirsin.</div>
+</div>
+<script src="config.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const cfg=window.SULE_CONFIG||{};
+const cloudReady=Boolean(cfg.SUPABASE_URL&&cfg.SUPABASE_PUBLISHABLE_KEY);
+const canvas=$('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+const photo=new Image();photo.src='sule.jpg';
+let player=null,enemies=[],hearts=[],packs=[],score=0,wave=1,lives=3,invuln=0,elapsed=0,spawnTimer=0,packTimer=0;
+let running=false,paused=false,gameEnded=false,lastTime=0,playerName='',keys={},touch={};
+let localScores=loadLocalScores();
+function loadLocalScores(){try{return JSON.parse(localStorage.getItem('sule_local_scores')||'[]')}catch{return []}}
+function saveLocalScores(row){localScores=loadLocalScores();localScores.push(row);localScores.sort((a,b)=>b.score-a.score);localScores=localScores.slice(0,50);localStorage.setItem('sule_local_scores',JSON.stringify(localScores))}
+function setStatus(el,text,type=''){el.textContent=text;el.className='status '+type}
+function cleanName(v){return String(v||'').replace(/[<>\u0000-\u001f]/g,'').trim().replace(/\s+/g,' ').slice(0,18)}
+function setPage(page){$('home').classList.toggle('hidden',page!=='home');$('gameSection').classList.toggle('hidden',page!=='game');$('boardSection').classList.toggle('hidden',page!=='board');$('navGame').classList.toggle('primary',page==='game');$('navBoard').classList.toggle('primary',page==='board');if(page==='board')loadBoard()}
+$('navGame').onclick=()=>setPage(playerName?'game':'home');
+$('navBoard').onclick=()=>setPage('board');
+$('shareBtn').onclick=async()=>{const data={title:"Şule'nin Tripleri",text:'Şulelerden kaçıp skor tablosunda beni geçebilir misin?',url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);alert('Oyun bağlantısı kopyalandı.')}}catch(e){if(e.name!=='AbortError')alert('Bağlantı: '+location.href)}};
+$('joinBtn').onclick=joinGame;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')joinGame()});
+function joinGame(){const n=cleanName($('playerName').value);if(n.length<2){setStatus($('homeStatus'),'En az 2 karakterlik bir oyuncu adı yaz.','warn');return}playerName=n;localStorage.setItem('sule_player_name',n);$('gameMessage').textContent='Oyuncu: '+n;setPage('game');startGame()}
+$('playerName').value=localStorage.getItem('sule_player_name')||'';
+$('playBtn').onclick=()=>startGame();$('restartBtn').onclick=()=>startGame();
+$('pauseBtn').onclick=()=>{if(!running||gameEnded)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ Devam':'Ⅱ Duraklat';$('gameMessage').textContent=paused?'Oyun duraklatıldı':'Oyuncu: '+playerName};
+function startGame(){if(!playerName){setPage('home');return}player={x:W/2,y:H/2,r:19};enemies=[];hearts=[];packs=[];score=0;wave=1;lives=3;invuln=0;elapsed=0;spawnTimer=0;packTimer=0;running=true;paused=false;gameEnded=false;for(let i=0;i<5;i++)spawnEnemy();for(let i=0;i<7;i++)spawnHeart();for(let i=0;i<2;i++)spawnPack();$('gameOverlay').classList.add('hidden');$('pauseBtn').textContent='Ⅱ Duraklat';$('gameMessage').textContent='Oyuncu: '+playerName;updateHud();draw()}
+function spawnEnemy(){let side=Math.floor(Math.random()*4),x=side===0?8:side===1?W-8:rand(15,W-15),y=side===2?8:side===3?H-8:rand(15,H-15);if(player&&Math.hypot(x-player.x,y-player.y)<170){x=side%2?W-8:8;y=side%2?rand(0,H):rand(0,H)}enemies.push({x,y,r:34,speed:1.18+Math.min(wave*.105,1.8)+rand(0,.16),phase:rand(0,Math.PI*2)})}
+function spawnHeart(){hearts.push({x:rand(35,W-35),y:rand(35,H-35),r:15,phase:rand(0,7)})}
+function spawnPack(){packs.push({x:rand(40,W-40),y:rand(40,H-40),r:19,phase:rand(0,7)})}
+function rand(a,b){return a+Math.random()*(b-a)}
+function updateHud(){$('score').textContent=score;$('wave').textContent=wave;$('life').textContent='❤️'.repeat(lives)+'🖤'.repeat(5-lives);$('enemyCount').textContent='Şule: '+enemies.length}
+function advanceWaves(){const target=1+Math.floor(score/100);while(wave<target){wave++;spawnEnemy();spawnEnemy();enemies.forEach(e=>e.speed+=.07);$('gameMessage').textContent='DALGA '+wave+'! Şule sayısı arttı!';}const targetCount=Math.min(25,5+(wave-1)*2);while(enemies.length<targetCount)spawnEnemy();updateHud()}
+function update(dt){elapsed+=dt;spawnTimer+=dt;packTimer+=dt;if(invuln>0)invuln-=dt;let dx=(keys.ArrowRight||keys.d||keys.D||touch.right?1:0)-(keys.ArrowLeft||keys.a||keys.A||touch.left?1:0),dy=(keys.ArrowDown||keys.s||keys.S||touch.down?1:0)-(keys.ArrowUp||keys.w||keys.W||touch.up?1:0),len=Math.hypot(dx,dy)||1;player.x=clamp(player.x+dx/len*4.4*dt,player.r,W-player.r);player.y=clamp(player.y+dy/len*4.4*dt,player.r,H-player.r);
+ for(const e of enemies){const a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.speed*dt;e.y+=Math.sin(a)*e.speed*dt;if(Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r-5&&invuln<=0){lives--;invuln=105;updateHud();if(lives<=0){finishGame();return}else $('gameMessage').textContent='Can kaybettin! Dikkat et!'}}
+ const keep=[];let gained=0;for(const h of hearts){if(Math.hypot(player.x-h.x,player.y-h.y)<player.r+h.r){gained++;score+=10}else keep.push(h)}hearts=keep;for(let i=0;i<gained;i++)spawnHeart();while(hearts.length<7)spawnHeart();
+ const keepP=[];for(const p of packs){if(Math.hypot(player.x-p.x,player.y-p.y)<player.r+p.r){if(lives<5){lives++;$('gameMessage').textContent='EKSTRA CAN! +1 ❤️'}else keepP.push(p);updateHud()}else keepP.push(p)}packs=keepP;
+ if(packTimer>420){if(packs.length<4)spawnPack();packTimer=0}if(spawnTimer>900){spawnEnemy();spawnTimer=0}advanceWaves();updateHud()}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function finishGame(){running=false;gameEnded=true;const result={player_name:playerName,score,wave,created_at:new Date().toISOString()};saveLocalScores(result);submitCloudScore(result);$('gameOverlay').classList.remove('hidden');$('gameOverlay').innerHTML='<div class="box"><div style="font-size:48px">😭</div><h2>Şule yakaladı!</h2><p><b>'+escapeHTML(playerName)+'</b><br>Skor: <b>'+score+'</b> · Dalga: <b>'+wave+'</b></p><button id="againBtn" class="primary">TEKRAR DENE</button><button id="boardAfterBtn" class="subtle">🏆 Skor tablosu</button></div>';$('againBtn').onclick=startGame;$('boardAfterBtn').onclick=()=>setPage('board')}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#101a2c';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#1d2e47';ctx.lineWidth=1;for(let x=0;x<W;x+=45){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=45){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ for(const h of hearts){ctx.save();ctx.shadowColor='#ff70b3';ctx.shadowBlur=17;ctx.font='30px system-ui';ctx.textAlign='center';ctx.fillText('💗',h.x,h.y+10+Math.sin(elapsed*.09+h.phase)*3);ctx.restore()}
+ for(const p of packs){ctx.save();ctx.shadowColor='#76f1ad';ctx.shadowBlur=17;ctx.font='31px system-ui';ctx.textAlign='center';ctx.fillText('❤️',p.x,p.y+10+Math.sin(elapsed*.08+p.phase)*3);ctx.shadowBlur=0;ctx.fillStyle='#d0ffe0';ctx.font='13px system-ui';ctx.fillText('+1 CAN',p.x,p.y+31);ctx.restore()}
+ for(const e of enemies){ctx.save();ctx.shadowColor='#ff456e';ctx.shadowBlur=18;if(photo.complete&&photo.naturalWidth){ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.clip();ctx.drawImage(photo,e.x-e.r,e.y-e.r,e.r*2,e.r*2)}else{ctx.fillStyle='#ef567a';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill()}ctx.restore();
+ // Her Şule'nin ağzı ritmik olarak açılıp kapanır.
+ const mouthOpen=(Math.sin(elapsed*.19+e.phase)+1)/2;const mx=e.x+1,my=e.y+e.r*.64,mw=e.r*.48,mh=2+mouthOpen*e.r*.25;
+ ctx.save();ctx.fillStyle='#641d32';ctx.beginPath();ctx.ellipse(mx,my,mw,mh,0,0,Math.PI*2);ctx.fill();if(mouthOpen>.48){ctx.fillStyle='#fff0e9';ctx.fillRect(mx-mw*.62,my-mh*.45,mw*1.24,Math.max(1,mh*.22))}ctx.restore();
+ ctx.strokeStyle='#ff718e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.stroke()}
+ if(player&&(invuln<=0||Math.floor(elapsed/5)%2===0)){ctx.save();ctx.shadowColor='#59b9ff';ctx.shadowBlur=20;ctx.fillStyle='#278dde';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle='white';ctx.font='22px system-ui';ctx.textAlign='center';ctx.fillText('★',player.x,player.y+8)}
+ ctx.fillStyle='#bbcadc';ctx.font='14px system-ui';ctx.textAlign='left';ctx.fillText('ŞULELER PEŞİNDE!',15,24);ctx.textAlign='right';ctx.fillText('DALGA '+wave,W-15,24)}
+function frame(t){const dt=Math.min((t-lastTime)/16.667||1,2.5);lastTime=t;if(running&&!paused)update(dt);draw();requestAnimationFrame(frame)}
+async function loadBoard(){const body=$('boardRows');body.innerHTML='<tr><td colspan="4" class="empty">Skorlar yükleniyor…</td></tr>';if(cloudReady){try{const rows=await cloudRequest('GET','?select=player_name,score,wave,created_at&order=score.desc,created_at.asc&limit=20');renderBoard(rows,true);setStatus($('boardStatus'),'Ortak skor tablosu · Tüm oyuncular','ok');return}catch(e){setStatus($('boardStatus'),'Ortak tabloya bağlanılamadı. Yerel skorlar gösteriliyor. '+e.message,'warn')}}else{setStatus($('boardStatus'),'Ortak tablo henüz yapılandırılmadı · Bu cihazın yerel skorları','warn')}renderBoard(localScores.slice().sort((a,b)=>b.score-a.score).slice(0,20),false)}
+function renderBoard(rows,isCloud){const body=$('boardRows');if(!rows||!rows.length){body.innerHTML='<tr><td colspan="4" class="empty">Henüz skor yok. İlk rekoru sen kır!</td></tr>';return}body.innerHTML=rows.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td>'+(escapeHTML(r.player_name||'Oyuncu'))+'</td><td>'+(Number(r.wave)||1)+'</td><td><b>'+Number(r.score||0)+'</b></td></tr>').join('')}
+async function cloudRequest(method,path,payload){const url=cfg.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/sule_scores'+path;const headers={'apikey':cfg.SUPABASE_PUBLISHABLE_KEY};if(method==='POST'){headers['Content-Type']='application/json';headers.Prefer='return=minimal';}const res=await fetch(url,{method,headers,body:payload?JSON.stringify(payload):undefined});if(!res.ok){let message=await res.text();throw new Error(message.slice(0,180))}return method==='GET'?res.json():true}
+async function submitCloudScore(row){if(!cloudReady){setStatus($('homeStatus'),'Skor bu cihazda kaydedildi. Ortak tablo için Supabase kurulumu gerekli.','warn');return}try{await cloudRequest('POST','',{player_name:row.player_name,score:row.score,wave:row.wave});$('gameMessage').textContent='Skor ortak tabloya kaydedildi!';}catch(e){$('gameMessage').textContent='Yerel skor kaydedildi; ortak kayıt başarısız.';console.error(e)}}
+$('refreshBoard').onclick=loadBoard;
+$('pauseBtn').disabled=false;
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};touch={}});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();touch[d]=true;b.setPointerCapture(e.pointerId)});const stop=()=>touch[d]=false;b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop)});
+$('playerName').value=localStorage.getItem('sule_player_name')||'';
+if(!cloudReady)setStatus($('homeStatus'),'İsmini girip başla. Ortak skor tablosu için yönetici bağlantısı henüz eklenmemiş.','warn');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
