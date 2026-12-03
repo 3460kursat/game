@@ -69,6 +69,59 @@ body.game-mode .overlay button{margin-top:5px;padding:9px 12px}
  body.game-mode .actionbar button{min-height:32px;padding:5px 8px}
 }
 
+
+
+/* Final iPhone fit: let the playfield use the remaining screen height. */
+@media (max-width:700px){
+ body.game-mode .wrap{
+  width:100%;max-width:none;height:100dvh;min-height:0;
+  padding:calc(env(safe-area-inset-top) + 3px) 7px calc(env(safe-area-inset-bottom) + 3px);
+  gap:4px;
+ }
+ body.game-mode #gameSection{flex:1 1 0;min-height:0;gap:4px;overflow:hidden}
+ body.game-mode .game-head{flex:0 0 auto;gap:4px}
+ body.game-mode .stat{padding:3px 3px;border-radius:8px}
+ body.game-mode .stat small{font-size:9px}
+ body.game-mode .stat strong{font-size:clamp(14px,3.6vw,18px)}
+ body.game-mode .arena{
+  display:flex;flex:1 1 0;width:100%;height:auto;min-width:0;
+  min-height:clamp(190px,32dvh,285px);max-height:none;aspect-ratio:auto;
+  border-radius:12px;overflow:hidden;
+ }
+ body.game-mode .arena canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:fill}
+ body.game-mode .arena-hud{flex:0 0 auto;margin:0 2px;min-height:13px;gap:5px}
+ body.game-mode .arena-hud span{font-size:10px;line-height:1.1}
+ body.game-mode .controls{flex:0 0 auto;min-height:0;margin:0;padding:0 2px;gap:7px}
+ body.game-mode .joystick{width:clamp(184px,25dvh,216px);aspect-ratio:1;flex:none}
+ body.game-mode .joystick-knob{width:clamp(74px,10dvh,86px);height:clamp(74px,10dvh,86px)}
+ body.game-mode .joystick-hint{bottom:7px;font-size:8px}
+ body.game-mode .actionbar{min-width:0;gap:5px}
+ body.game-mode .actionbar button{min-height:34px;padding:6px 8px;font-size:10px}
+ body.game-mode .legend{flex:0 0 auto;gap:7px;margin:0;font-size:9px;line-height:1.1}
+ body.game-mode .footer{display:none}
+}
+
+/* Compact iPhones: protect the controls while keeping a usable playfield. */
+@media (max-width:700px) and (max-height:700px) and (orientation:portrait){
+ body.game-mode .arena{min-height:clamp(175px,29dvh,225px)}
+ body.game-mode .joystick{width:clamp(164px,25dvh,184px)}
+ body.game-mode .joystick-knob{width:66px;height:66px}
+ body.game-mode .legend{display:none}
+ body.game-mode .topbar button{padding:5px 5px;font-size:11px}
+}
+
+/* Landscape iPhone: the arena expands instead of being fixed to a tiny strip. */
+@media (orientation:landscape) and (max-height:560px){
+ body.game-mode .wrap{width:100%;max-width:none;height:100dvh;min-height:0;padding:calc(env(safe-area-inset-top) + 3px) 7px calc(env(safe-area-inset-bottom) + 3px);gap:4px}
+ body.game-mode #gameSection{flex:1 1 0;min-height:0;gap:4px;overflow:hidden}
+ body.game-mode .arena{display:flex;flex:1 1 0;width:100%;height:auto;min-height:112px;max-height:none;aspect-ratio:auto}
+ body.game-mode .arena canvas{width:100%;height:100%;object-fit:fill}
+ body.game-mode .controls{flex:0 0 auto;margin:0;min-height:0}
+ body.game-mode .joystick{width:clamp(142px,34vh,178px)}
+ body.game-mode .joystick-knob{width:60px;height:60px}
+ body.game-mode .legend{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -224,8 +277,31 @@ function joinGame(){const n=cleanName($('playerName').value);if(n.length<2){setS
 $('playerName').value=localStorage.getItem('sule_player_name')||'';
 $('playBtn').onclick=()=>startGame();$('restartBtn').onclick=()=>startGame();
 $('pauseBtn').onclick=()=>{if(!running||gameEnded)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ Devam':'Ⅱ Duraklat';if(audioCtx&&musicGain)musicGain.gain.setTargetAtTime(paused ? .045 : .23,audioCtx.currentTime,.12);setGameMessage(paused?'Oyun duraklatıldı':'Oyuncu: '+playerName);};
-function startGame(){if(!playerName){setPage('home');return}initAudio();resetJoystick();player={x:W/2,y:H/2,r:19};enemies=[];hearts=[];packs=[];score=0;wave=1;lives=3;invuln=0;elapsed=0;spawnTimer=0;running=true;paused=false;gameEnded=false;for(let i=0;i<6;i++)spawnEnemy();for(let i=0;i<2;i++)spawnHeart();spawnPack();$('gameOverlay').classList.add('hidden');$('pauseBtn').textContent='Ⅱ Duraklat';$('soundBtn').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';$('soundBtn').setAttribute('aria-pressed',String(soundOn));setGameMessage('Oyuncu: '+playerName,false);updateHud();draw()}
-function spawnEnemy(){let side=Math.floor(Math.random()*4),x=side===0?8:side===1?W-8:rand(15,W-15),y=side===2?8:side===3?H-8:rand(15,H-15);if(player&&Math.hypot(x-player.x,y-player.y)<170){x=side%2?W-8:8;y=side%2?rand(0,H):rand(0,H)}enemies.push({x,y,r:34,speed:1.48+Math.min(wave*.16,2.45)+rand(0,.22),phase:rand(0,Math.PI*2)})}
+function startGame(){if(!playerName){setPage('home');return}initAudio();resetJoystick();player={x:W/2,y:H/2,r:19};enemies=[];hearts=[];packs=[];score=0;wave=1;lives=3;invuln=0;elapsed=0;spawnTimer=0;running=true;paused=false;gameEnded=false;for(let i=0;i<6;i++)spawnEnemy(true);for(let i=0;i<2;i++)spawnHeart();spawnPack();$('gameOverlay').classList.add('hidden');$('pauseBtn').textContent='Ⅱ Duraklat';$('soundBtn').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';$('soundBtn').setAttribute('aria-pressed',String(soundOn));setGameMessage('Oyuncu: '+playerName,false);updateHud();draw()}
+function spawnEnemy(farStart=false){
+ let x,y;
+ const insetX=Math.min(64,Math.max(32,W*.11));
+ const insetY=Math.min(64,Math.max(28,H*.10));
+ if(farStart){
+  // Oyunun ilk altı Şule'si merkezdeki oyuncudan uzakta, ekranın kenar/köşelerinde başlar.
+  const startSpots=[[insetX,insetY],[W-insetX,insetY],[insetX,H-insetY],[W-insetX,H-insetY],[insetX,H/2],[W-insetX,H/2]];
+  [x,y]=startSpots[enemies.length%startSpots.length];
+ }else{
+  // Sonraki dalgalarda da düşmanları oyuncunun hemen üstünde doğurma.
+  const minDistance=Math.max(125,Math.min(W,H)*.40);
+  let best=null;
+  for(let attempt=0;attempt<28;attempt++){
+   const side=Math.floor(Math.random()*4);
+   const cx=side===0?insetX:side===1?W-insetX:rand(insetX,W-insetX);
+   const cy=side===2?insetY:side===3?H-insetY:rand(insetY,H-insetY);
+   const distance=player?Math.hypot(cx-player.x,cy-player.y):Infinity;
+   if(!best||distance>best.distance)best={x:cx,y:cy,distance};
+   if(distance>=minDistance){best={x:cx,y:cy,distance};break}
+  }
+  if(best){x=best.x;y=best.y}else{x=insetX;y=insetY}
+ }
+ enemies.push({x,y,r:34,speed:1.48+Math.min(wave*.16,2.45)+rand(0,.22),phase:rand(0,Math.PI*2)});
+}
 function spawnHeart(){hearts.push({x:rand(35,W-35),y:rand(35,H-35),r:15,phase:rand(0,7)})}
 function spawnPack(){packs=[{x:rand(55,W-55),y:rand(55,H-55),r:19,phase:rand(0,7)}]}
 function rand(a,b){return a+Math.random()*(b-a)}
